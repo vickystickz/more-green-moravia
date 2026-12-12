@@ -12,9 +12,9 @@
   flex-shrink: 0;
 }
 
-/* Logo shown at the design size (114 × 38.4). */
+/* Logo shown larger (160px wide) so it is easier to see. */
 .app-header__logo {
-  width: 114px;
+  width: 160px;
   height: auto;
 }
 
