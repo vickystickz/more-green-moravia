@@ -14,7 +14,6 @@ const SOURCE = 'gi-hexes';
 const FILL = 'gi-hexes-fill';
 const OUTLINE = 'gi-hexes-outline';
 const SELECTED = 'gi-hexes-selected';
-const VACANT = 'gi-hexes-vacant';
 const BOUNDARY_SOURCE = 'microzones';
 const BOUNDARY_LAYER = 'microzones-line';
 
@@ -31,25 +30,13 @@ function colourBy(key, classes = SCORE_CLASSES) {
   ];
 }
 
-// "Brownfields and vacant land" overlay: hexes where at least 5 %
-// is brownfield or vacant land / construction site.
-const VACANT_FROM = 0.05;
-const vacantShare = ['+',
-  ['coalesce', ['get', 'raw_brownfield_share'], 0],
-  ['coalesce', ['get', 'raw_vacant_share'], 0]];
-let vacantVisible = false; // off by default; kept if toggled before the data loads
-
-// "Public buildings" overlay: hexes where public buildings (schools,
-// offices, hospitals, sports halls) cover at least 5 %.
-const PUBLIC = 'gi-hexes-public';
-const PUBLIC_FROM = 0.05;
-const PUBLIC_COLOR = '#2F6FB3'; // same blue as the icon in css/map.css
-let publicVisible = false;
-
 // Put our layers under the basemap's first label layer, so street
-// and place names stay readable on top of the colours.
-function firstLabelLayer(map) {
-  return map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
+// and place names stay readable on top of the colours. Brownfields
+// and buildings stay on top too, if they were loaded first.
+const OVERLAYS = ['brownfields', 'buildings'];
+function layerAbove(map) {
+  return map.getStyle().layers
+    .find((l) => l.type === 'symbol' || OVERLAYS.includes(l.source))?.id;
 }
 
 /**
@@ -60,7 +47,7 @@ function firstLabelLayer(map) {
  * @param {(h3: string) => void} onClick - called with the clicked hex id
  */
 export function addHexLayer(map, geojson, onClick) {
-  const before = firstLabelLayer(map);
+  const before = layerAbove(map);
 
   map.addSource(SOURCE, {
     type: 'geojson',
@@ -91,28 +78,6 @@ export function addHexLayer(map, geojson, onClick) {
         ? ['interpolate', ['linear'], ['zoom'], RES.outline.fade[0], 0, RES.outline.fade[1], 0.8]
         : 0.8,
     },
-  }, before);
-
-  // Brownfields and vacant land: thick dark outline on top of the
-  // colours, under the selection outline.
-  map.addLayer({
-    id: VACANT,
-    type: 'line',
-    source: SOURCE,
-    filter: ['>=', vacantShare, VACANT_FROM],
-    layout: { visibility: vacantVisible ? 'visible' : 'none' },
-    paint: { 'line-color': '#1F1F1F', 'line-width': 2.5 },
-  }, before);
-
-  // Public buildings: blue outline, drawn inset a little so it stays
-  // visible where a hex is also outlined as brownfield / vacant.
-  map.addLayer({
-    id: PUBLIC,
-    type: 'line',
-    source: SOURCE,
-    filter: ['>=', ['coalesce', ['get', 'raw_public_building_share'], 0], PUBLIC_FROM],
-    layout: { visibility: publicVisible ? 'visible' : 'none' },
-    paint: { 'line-color': PUBLIC_COLOR, 'line-width': 2, 'line-offset': 2 },
   }, before);
 
   // Thick dark outline around the selected hex.
@@ -182,18 +147,6 @@ export function setHexesVisible(map, visible) {
   });
 }
 
-/** Show or hide the "Brownfields and vacant land" overlay. */
-export function setVacantVisible(map, visible) {
-  vacantVisible = visible;
-  if (map.getLayer(VACANT)) map.setLayoutProperty(VACANT, 'visibility', visible ? 'visible' : 'none');
-}
-
-/** Show or hide the "Public buildings" overlay. */
-export function setPublicVisible(map, visible) {
-  publicVisible = visible;
-  if (map.getLayer(PUBLIC)) map.setLayoutProperty(PUBLIC, 'visibility', visible ? 'visible' : 'none');
-}
-
 /**
  * Optional microzone outlines (dashed dark lines), hidden at start
  * (or as the user set the eye before the file loaded).
@@ -210,7 +163,7 @@ export function addBoundaryLayer(map, geojson) {
     source: BOUNDARY_SOURCE,
     layout: { visibility: boundariesVisible ? 'visible' : 'none' },
     paint: { 'line-color': '#3A3A3A', 'line-width': 1.2, 'line-dasharray': [2, 1.5] },
-  }, firstLabelLayer(map));
+  }, layerAbove(map));
 }
 
 export function setBoundariesVisible(map, visible) {

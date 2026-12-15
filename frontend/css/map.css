@@ -153,20 +153,27 @@
   padding: 2px 0;
   font-weight: var(--weight-medium);
   color: var(--display-subtle-01);
+  transition: color 150ms ease;
+}
+
+/* Layer is on the map: green name and green eye (eye.svg). */
+.layer-row:has(.eye-btn[aria-pressed="true"]) {
+  color: var(--green-600);
+}
+
+/* Keyboard focus: underline the layer's name instead of drawing a
+   ring around the eye. */
+.eye-btn:focus-visible {
+  outline: none;
+}
+
+.layer-row:has(.eye-btn:focus-visible) .layer-row__name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .layer-row__name {
   flex: 1;
-}
-
-/* Round grey icon in front of "Building". */
-.layer-row__icon {
-  display: grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--grey-100);
 }
 
 /* Eye button that shows / hides a layer: open eye when shown,
@@ -193,11 +200,6 @@
   gap: 4px;
 }
 
-/* The visible view is darker than the others. */
-.layer-current .layer-row:has(.eye-btn[aria-pressed="true"]) {
-  color: var(--grey-900);
-}
-
 .layer-choice {
   display: flex;
   flex-direction: column;
@@ -219,35 +221,24 @@
   display: none;
 }
 
-/* Thick dark square in front of "Brownfields and vacant land". */
-.layer-row__icon--outline {
-  background: none;
-  border: 2.5px solid #1F1F1F;
-  border-radius: 3px;
+/* Small square in front of an overlay's name, drawn like the layer
+   on the map. Brownfields and buildings get their border and fill
+   from the map styles in js/config.js (set by js/ui/layer-panel.js). */
+.layer-row__icon {
   width: 12px;
   height: 12px;
   margin: 0 2px;
-}
-
-/* Blue square in front of "Public buildings" (same blue as the
-   outline on the map, PUBLIC_COLOR in js/map/layers.js). */
-.layer-row__icon--public {
-  background: none;
-  border: 2px solid #2F6FB3;
   border-radius: 3px;
-  width: 12px;
-  height: 12px;
-  margin: 0 2px;
 }
 
-/* Dashed square in front of "Microzone boundaries". */
+.layer-row__icon--public,
+.layer-row__icon--building {
+  background: color-mix(in srgb, var(--fill) var(--fill-opacity), transparent);
+}
+
+/* "Microzone boundaries" */
 .layer-row__icon--dashed {
-  background: none;
   border: 1.5px dashed var(--grey-900);
-  border-radius: 3px;
-  width: 12px;
-  height: 12px;
-  margin: 0 2px;
 }
 
 /* Legend: colour ramp, Low / High. */
@@ -385,6 +376,7 @@
 .map-tools__buttons {
   display: flex;
   flex-direction: column;
+  align-items: flex-end; /* only the "Clear" button gets wider */
   gap: 7.2px;
 }
 
@@ -428,9 +420,160 @@
   background: var(--green-600);
 }
 
-/* Basemap button while the orthophoto is shown. */
-.map-btn[aria-pressed="true"] {
-  background: var(--green-100);
+/* Basemap button: a small picture, in a white frame, of the basemap
+   it switches to (satellite photo or light map). */
+.basemap-btn img {
+  grid-area: 1 / 1; /* on top of each other, so they can cross-fade */
+  width: 100%;
+  height: 100%;
+  border: 1.5px solid var(--surface-base);
+  border-radius: inherit;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.basemap-btn[data-next="satellite"] .basemap-btn__satellite,
+.basemap-btn[data-next="map"] .basemap-btn__map {
+  opacity: 1;
+}
+
+/* The light basemap is very pale: more contrast, so its streets and
+   river can be seen at this size. The frame is drawn by the button. */
+.basemap-btn .basemap-btn__map {
+  border: 0;
+  border-radius: 4px;
+  filter: brightness(0.72) contrast(2);
+}
+
+.basemap-btn[data-next="map"] {
+  padding: 1.5px;
+}
+
+.basemap-btn:hover .basemap-btn__satellite {
+  filter: brightness(1.1);
+}
+
+/* ---------- My location (map/location.js) ---------- */
+.locate {
+  position: relative; /* the message sits next to the button */
+}
+
+.locate__btn .locate__clear {
+  display: none;
+}
+
+/* Looking for the position: the icon fades in and out. */
+.locate__btn[data-state="locating"] .locate__icon {
+  animation: locate-fade 1.2s ease-in-out infinite;
+}
+
+/* Dot is on the map: the button becomes "× Clear". */
+.locate__btn[data-state="active"] {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: auto;
+  padding: 0 8px 0 4px;
+  font-size: var(--caption-2-size);
+  line-height: var(--caption-2-line);
+  font-weight: var(--weight-medium);
+  color: var(--grey-900);
+}
+
+.locate__btn[data-state="active"] .locate__icon {
+  display: none;
+}
+
+.locate__btn[data-state="active"] .locate__clear {
+  display: block;
+}
+
+/* Why the position can't be shown; left of the button. */
+.locate__message {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 8px);
+  transform: translateY(-50%);
+  width: max-content;
+  max-width: 200px;
+  padding: 8px 10px;
+  border-radius: var(--radius-tile);
+  background: var(--surface-base);
+  box-shadow: 0 0 8px rgba(24, 0, 44, 0.1);
+  font-size: var(--caption-2-size);
+  line-height: var(--caption-2-line);
+  color: var(--grey-900);
+}
+
+.locate__message:empty {
+  display: none;
+}
+
+/* "You are here" dot in the app's main green. The white ring and
+   shadow keep it readable on the green layers and the orthophoto.
+   Clicks go through it, to the area underneath. */
+.user-location {
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+.user-location span {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.user-location__dot {
+  inset: 0;
+  border: 2.5px solid #fff;
+  background: var(--green-500);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  animation: location-breathe 2.4s ease-in-out infinite;
+}
+
+.user-location__pulse {
+  inset: 0;
+  background: var(--green-500);
+  animation: location-pulse 2.4s ease-out infinite;
+}
+
+/* How exact the position is; sized in location.js. */
+.user-location__accuracy {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(21, 153, 78, 0.4);
+  background: rgba(21, 153, 78, 0.12);
+}
+
+.user-location__accuracy[hidden] {
+  display: none;
+}
+
+@keyframes locate-fade {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.3; }
+}
+
+@keyframes location-breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.12); }
+}
+
+@keyframes location-pulse {
+  0%        { transform: scale(1); opacity: 0.5; }
+  80%, 100% { transform: scale(3.6); opacity: 0; }
+}
+
+/* Less motion: a still dot with a soft halo. */
+@media (prefers-reduced-motion: reduce) {
+  .user-location__dot { animation: none; }
+  .user-location__pulse {
+    animation: none;
+    transform: scale(2);
+    opacity: 0.25;
+  }
 }
 
 /* Zoom in / out joined into one block with a thin divider. */

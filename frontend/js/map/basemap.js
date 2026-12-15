@@ -12,6 +12,7 @@
 
 import { BASEMAP_CONFIG } from '../config.js';
 import { showBuildingLayer } from './buildings.js';
+import { whenStyleReady } from './map.js';
 
 const ORTHO = 'ortho';
 
@@ -74,8 +75,7 @@ export function isOrthoOn() {
  */
 export function setOrthoBasemap(map, on) {
   orthoOn = on;
-  if (map.isStyleLoaded()) apply(map);
-  else map.once('load', () => apply(map));
+  whenStyleReady(map, () => apply(map));
 }
 
 /**
@@ -90,6 +90,5 @@ export function setBuildingsVisible(map, visible) {
       .forEach((l) => map.setLayoutProperty(l.id, 'visibility', 'none'));
     showBuildingLayer(map, visible);
   };
-  if (map.isStyleLoaded()) update();
-  else map.once('load', update);
+  whenStyleReady(map, update);
 }

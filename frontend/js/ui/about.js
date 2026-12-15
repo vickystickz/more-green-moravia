@@ -1,7 +1,7 @@
 // =============================================================
 // ui/about.js
-// "About this tool" window, opened by the (i) button next to the
-// intro title. Its text is plain Markdown in data/about/<lang>.md
+// "About this tool" window, opened by the link under the intro
+// text. Its text is plain Markdown in data/about/<lang>.md
 // (en.md, cs.md), so the methodology, data sources and team can be
 // updated without touching the code. Czech falls back to English
 // when cs.md is missing.
@@ -10,7 +10,7 @@
 import { getLang, onLangChange, t } from './i18n.js';
 
 // Raise after editing the Markdown, so browsers fetch the new text.
-const VERSION = 6;
+const VERSION = 7;
 const path = (lang) => `data/about/${lang}.md?v=${VERSION}`;
 
 const cache = new Map(); // lang -> rendered HTML
@@ -25,7 +25,7 @@ async function loadHtml(lang) {
   return html;
 }
 
-/** Wire the (i) button to the About window. */
+/** Wire the "About this tool" link to the About window. */
 export function initAbout() {
   const button = document.getElementById('about-open');
   const dialog = document.getElementById('about-dialog');

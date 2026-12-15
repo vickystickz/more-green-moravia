@@ -15,14 +15,15 @@ import { initMapControls } from './map/controls.js';
 import {
   addHexLayer, updateHexValues, setColourKey, highlightHex,
   addBoundaryLayer, setBoundariesVisible, setBuildingsVisible, setHexesVisible,
-  setVacantVisible, setPublicVisible,
   setHexOpacity,
 } from './map/layers.js';
+import { setPublicVisible } from './map/buildings.js';
+import { setBrownfieldsVisible } from './map/brownfields.js';
 import { initSearch } from './ui/search.js';
 import { loadHexes, loadMetadata, loadBoundaries } from './data/fetch-data.js';
 import { paramsFromMetadata, dimensions, shownScore, selfTest } from './scoring/score.js';
 import { initSliders, toPercents } from './ui/sliders.js';
-import { initPresets } from './ui/presets.js';
+import { initPresets, matchPreset, PRESETS } from './ui/presets.js';
 import { initPresetTooltip } from './ui/preset-tooltip.js';
 import { initInfoTooltip } from './ui/info-tooltip.js';
 import { initAbout } from './ui/about.js';
@@ -34,6 +35,9 @@ import { showLoader, hideLoader, showLoaderError } from './ui/loader.js';
 import { initI18n, initLangSwitch, onLangChange, t, percent } from './ui/i18n.js';
 import { MAP_LAYERS } from './config.js';
 import { state } from './state.js';
+import {
+  readUrlState, trackMapView, saveLayers, saveOpacity, savePriorities,
+} from './url-state.js';
 
 let map = null;
 
@@ -139,11 +143,13 @@ async function init() {
   // Sidebar controls work even before the map has loaded.
   const toggle = document.getElementById('only-buildable');
 
-  const presets = initPresets((preset) => {
+  const presets = initPresets((preset, id) => {
+    state.preset = id;
     state.weights = { ...preset.weights };
     state.onlyBuildable = preset.onlyBuildable;
     sliders.set(state.weights);
     toggle.checked = state.onlyBuildable;
+    savePriorities(state);
     refresh();
   });
 
@@ -151,16 +157,39 @@ async function init() {
   initInfoTooltip();
   initAbout();
 
+  // After a slider or the toggle was moved by hand: light up the
+  // preset that fits, else show "Custom".
+  function matchPriorities() {
+    state.preset = matchPreset(state.weights, state.onlyBuildable);
+    if (state.preset !== 'custom') {
+      state.weights = { ...PRESETS[state.preset].weights }; // drop the fractions
+      sliders.set(state.weights);
+    }
+    presets.show(state.preset);
+    savePriorities(state);
+    refresh();
+  }
+
   const sliders = initSliders(state.weights, (weights) => {
     state.weights = weights;
-    presets.markCustom();
-    refresh();
+    matchPriorities();
   });
 
   toggle.addEventListener('change', () => {
     state.onlyBuildable = toggle.checked;
-    refresh();
+    matchPriorities();
   });
+
+  // A link can bring its own priorities, view, layers and basemap.
+  const start = readUrlState();
+  if (start.preset) presets.select(start.preset);
+  if (start.weights || start.onlyBuildable !== null) {
+    state.weights = start.weights ?? state.weights;
+    state.onlyBuildable = start.onlyBuildable ?? (start.weights ? false : state.onlyBuildable);
+    sliders.set(state.weights);
+    toggle.checked = state.onlyBuildable;
+    matchPriorities();
+  }
 
   // New language: redraw the text that JS wrote (sliders, list,
   // detail card). HTML text is already done by i18n.js.
@@ -185,8 +214,9 @@ async function init() {
   try {
     // Create the map (this returns straight away; the basemap
     // keeps loading in the background).
-    map = initMap('map');
-    initMapControls(map);
+    map = initMap('map', start.view ?? undefined);
+    trackMapView(map);
+    initMapControls(map, { satellite: start.satellite });
     initSearch(map, searchMicrozones);
 
     panel = initLayerPanel({
@@ -201,9 +231,13 @@ async function init() {
       },
       onBoundaries: (visible) => setBoundariesVisible(map, visible),
       onBuildings: (visible) => setBuildingsVisible(map, visible),
-      onVacant: (visible) => setVacantVisible(map, visible),
+      onVacant: (visible) => setBrownfieldsVisible(map, visible),
       onPublic: (visible) => setPublicVisible(map, visible),
-      onOpacity: (opacity) => setHexOpacity(map, opacity),
+      onOpacity: (opacity) => {
+        setHexOpacity(map, opacity);
+        saveOpacity(opacity);
+      },
+      onChange: saveLayers,
     });
 
     // Load the data while the basemap loads. If the hex file is
@@ -244,6 +278,9 @@ async function init() {
       addBoundaryLayer(map, boundaries);
       panel.showBoundaryOption();
     }
+
+    if (start.layers) panel.setLayers(start.layers);
+    if (start.opacity !== null) panel.setOpacityLevel(start.opacity);
 
     refresh();
     hideLoader();

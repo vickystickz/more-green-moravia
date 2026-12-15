@@ -16,15 +16,17 @@ import { t } from '../ui/i18n.js';
  * Create the map inside the given HTML element.
  *
  * @param {string} containerId - id of the element that holds the map
+ * @param {{ center: [number, number], zoom: number }} [view] - where
+ *   to start (default: the whole city, from config.js)
  * @returns {maplibregl.Map} the map instance
  */
-export function initMap(containerId) {
+export function initMap(containerId, view = MAP_CONFIG) {
   // 1. Create the map with the settings from config.js.
   const map = new maplibregl.Map({
     container: containerId,
     style: MAP_CONFIG.style,
-    center: MAP_CONFIG.center,
-    zoom: MAP_CONFIG.zoom,
+    center: view.center,
+    zoom: view.zoom,
     minZoom: MAP_CONFIG.minZoom,
     maxZoom: MAP_CONFIG.maxZoom,
     maxBounds: MAP_CONFIG.maxBounds,
@@ -66,6 +68,20 @@ export function initMap(containerId) {
   });
 
   return map;
+}
+
+/**
+ * Run `fn` now if the style is there, else once it arrives.
+ * Not map.isStyleLoaded(): that is also false while tiles load, and
+ * 'load' fires only once, so a click at that moment would be lost.
+ * getStyle() is empty only until the style itself has loaded.
+ *
+ * @param {maplibregl.Map} map
+ * @param {() => void} fn
+ */
+export function whenStyleReady(map, fn) {
+  if (map.getStyle()) fn();
+  else map.once('style.load', fn);
 }
 
 /**

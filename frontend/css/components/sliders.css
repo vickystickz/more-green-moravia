@@ -18,6 +18,27 @@
 }
 
 /* Reset button: green text with a reload icon. */
+.weights__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* "Custom": the sliders don't fit any preset. */
+.custom-badge {
+  padding: 0 6px;
+  border-radius: var(--radius-btn);
+  background: var(--green-100);
+  font-size: var(--caption-3-size);
+  line-height: 16px;
+  font-weight: var(--weight-medium);
+  color: var(--grey-900);
+}
+
+.custom-badge[hidden] {
+  display: none;
+}
+
 .reset-btn {
   display: flex;
   align-items: center;

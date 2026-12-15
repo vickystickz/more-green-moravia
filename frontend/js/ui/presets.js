@@ -25,17 +25,37 @@ export const PRESETS = {
 // Shown but not clickable yet (tooltip text only).
 export const COMING_SOON = ['green-roofs'];
 
+// Weights this close (0.5 %) count as the same: moving one slider
+// leaves fractions in the other two.
+const TOLERANCE = 0.005 + 1e-9;
+
+/**
+ * The preset these settings belong to. Weights decide; the toggle
+ * only picks between presets with the same weights (Balance and
+ * Quick wins).
+ *
+ * @returns {string} preset id, or 'custom' when no preset fits
+ */
+export function matchPreset(weights, onlyBuildable) {
+  const same = Object.keys(PRESETS).filter((id) =>
+    Object.entries(PRESETS[id].weights).every(([f, w]) => Math.abs(weights[f] - w) <= TOLERANCE));
+  return same.find((id) => PRESETS[id].onlyBuildable === onlyBuildable) ?? same[0] ?? 'custom';
+}
+
 /**
  * Wire up the preset tiles and the Reset button.
  *
- * @param {(preset: { weights: Object, onlyBuildable: boolean }) => void} apply
+ * @param {(preset: { weights: Object, onlyBuildable: boolean }, id: string) => void} apply
  *   sets the weights and the toggle, then redraws
- * @returns {{ markCustom: () => void }} call when the user moves a
- *   slider by hand, so no preset looks selected
+ * @returns {{ select: (id: string) => void, show: (id: string) => void }}
+ *   select: choose a preset from code (same as clicking its tile);
+ *   show: only mark a preset (or 'custom') as the current one, used
+ *   when the sliders or the toggle were moved by hand
  */
 export function initPresets(apply) {
   const tiles = [...document.querySelectorAll('.preset[data-preset]')];
   const note = document.getElementById('preset-note');
+  const customBadge = document.getElementById('custom-badge');
   let current = 'balance'; // preset id, or 'custom'
 
   function drawNote() {
@@ -45,13 +65,20 @@ export function initPresets(apply) {
     note.append(strong, ` ${t(`preset.${current}.text`)}`);
   }
 
+  // Light up the tile; for 'custom' no tile, but the "Custom" badge.
+  function show(id) {
+    if (id === current) return;
+    current = id;
+    tiles.forEach((tile) => tile.setAttribute('aria-pressed', String(tile.dataset.preset === id)));
+    customBadge.hidden = id !== 'custom';
+    drawNote();
+  }
+
   function select(id) {
     const preset = PRESETS[id];
     if (!preset) return;
-    current = id;
-    tiles.forEach((tile) => tile.setAttribute('aria-pressed', String(tile.dataset.preset === id)));
-    drawNote();
-    apply(preset);
+    show(id);
+    apply(preset, id);
   }
 
   tiles.forEach((tile) => {
@@ -69,11 +96,5 @@ export function initPresets(apply) {
   drawNote();
   onLangChange(drawNote);
 
-  return {
-    markCustom() {
-      current = 'custom';
-      tiles.forEach((tile) => tile.setAttribute('aria-pressed', 'false'));
-      drawNote();
-    },
-  };
+  return { select, show };
 }

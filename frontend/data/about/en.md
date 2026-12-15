@@ -1,6 +1,6 @@
 <!--
-  About this tool: shown when the (i) button next to
-  "Your city, your plan, your priorities" is clicked.
+  About this tool: shown when the "About this tool" link under
+  the intro text is clicked.
   Edit this file to change the text; no code change is needed.
   Czech version: cs.md (same structure).
 
@@ -30,6 +30,28 @@ Submitted to the [UPOL Hackathon 2026](https://hackathon.upol.cz/en/) for the to
 2. **GI index notebook.** Every dataset is moved onto the same H3 hexagon grid, turned into a 0–1 score, and combined with the INFORM formula.
 3. **Publish.** The notebook's export is copied to the website and to the Ask AI service, so both show the same numbers.
 4. **Portal.** The website re-weights the score in your browser as you move the sliders. Ask AI answers questions using only the same data.
+
+---
+
+## Ask AI: what the chat can do
+
+Click **Ask AI** on the map and ask in your own words, in English or Czech. Every number comes from the same data as the map.
+
+| You want to… | Try asking |
+|---|---|
+| Find places | "Where is green infrastructure needed most?" · "Where are the warmest nights?" |
+| Combine conditions | "Where are hot areas with many older residents?" |
+| Find space to build | "Where can we build green improvements quickly?" |
+| Understand a score | "Why does Hodolany score so high?" |
+| Count and compare | "How many residents live in areas with little tree cover?" |
+| Find public buildings for green roofs | "Which schools in hot areas could get green roofs?" |
+| Use other priorities | "Which areas come first with the Cool streets preset?" |
+
+- **Streets, not codes.** Answers name streets and neighbourhoods where they are known.
+- **Show on map.** Click it under an answer to draw the places on the map. Public buildings appear with their outlines; click one to see its roof area and a rough green roof cost.
+- **Follow-up questions.** Within a chat, it remembers what you asked before. **New chat** starts over.
+
+**What it can't do.** It only knows this tool's data for Olomouc, so it can't answer about other cities, live weather or exact project costs. It doesn't see your sliders or the area you selected: name the preset, weights or place in your question. Like any AI it can make mistakes, so check important results on the map.
 
 ---
 

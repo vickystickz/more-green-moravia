@@ -14,6 +14,24 @@
   color: var(--grey-800);
 }
 
+/* "About this tool": icon + text, same look as Reset. */
+.about-link {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 2px 0;
+  font-weight: var(--weight-medium);
+  color: var(--green-500);
+}
+
+.about-link:hover {
+  color: var(--green-600);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Preset section has more space at the bottom (16px). */
 .presets {
   padding-bottom: 16px;

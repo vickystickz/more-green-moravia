@@ -7,13 +7,18 @@
 
 import { MAP_CONFIG } from '../config.js';
 import { isOrthoOn, setOrthoBasemap } from './basemap.js';
+import { applyDom } from '../ui/i18n.js';
+import { saveSatellite } from '../url-state.js';
+import { initLocation } from './location.js';
 
 /**
  * Wire up all map buttons.
  *
  * @param {maplibregl.Map} map
+ * @param {{ satellite?: boolean }} [start] - satellite: open with the
+ *   orthophoto
  */
-export function initMapControls(map) {
+export function initMapControls(map, { satellite = false } = {}) {
   // ---------- Home ----------
   // Fly back to the starting view (centre and zoom from config.js).
   document.getElementById('btn-home')
@@ -34,32 +39,24 @@ export function initMapControls(map) {
     .addEventListener('click', () => map.zoomOut());
 
   // ---------- My location ----------
-  // Asks the browser for the user's position and flies there.
-  // Browsers only allow this on https:// or localhost.
-  document.getElementById('btn-locate')
-    .addEventListener('click', () => {
-      if (!('geolocation' in navigator)) return;
-
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          map.flyTo({
-            center: [pos.coords.longitude, pos.coords.latitude],
-            zoom: 15,
-          });
-        },
-        (err) => console.warn('Location not available:', err.message)
-      );
-    });
+  // Green dot + "Clear" state: see location.js.
+  initLocation(map);
 
   // ---------- Basemap switch ----------
   // Toggles between the light basemap and the ČÚZK orthophoto.
-  // aria-pressed = true while the orthophoto is shown.
+  // The button shows a picture of the one it switches to.
   const basemapBtn = document.getElementById('btn-basemap');
-  basemapBtn.setAttribute('aria-pressed', 'false');
-  basemapBtn.addEventListener('click', () => {
-    const on = !isOrthoOn();
+  function setSatellite(on) {
     setOrthoBasemap(map, on);
-    basemapBtn.setAttribute('aria-pressed', String(on));
+    const key = on ? 'btn.toMap' : 'btn.toSatellite';
+    basemapBtn.dataset.next = on ? 'map' : 'satellite';
+    basemapBtn.dataset.i18nAttr = `aria-label:${key},title:${key}`;
+    applyDom(basemapBtn.parentElement);
+  }
+  if (satellite) setSatellite(true);
+  basemapBtn.addEventListener('click', () => {
+    setSatellite(!isOrthoOn());
+    saveSatellite(isOrthoOn());
   });
 
   // ---------- Map layers panel: open / close ----------

@@ -35,16 +35,3 @@
 .lang-switch:hover {
   background: var(--grey-100);
 }
-
-/* Small round grey button that holds an info icon. */
-.icon-btn {
-  display: flex;
-  align-items: center;
-  padding: 4px;
-  border-radius: var(--radius-card);
-  background: var(--grey-50);
-}
-
-.icon-btn:hover {
-  background: var(--grey-100);
-}

@@ -13,7 +13,10 @@
 // boundaries and Building switch on and off on their own.
 // =============================================================
 
-import { MAP_LAYERS, SCORE_CLASSES, HEX_OPACITY } from '../config.js';
+import {
+  MAP_LAYERS, SCORE_CLASSES, HEX_OPACITY,
+  BUILDING_STYLE, PUBLIC_BUILDING_STYLE, BROWNFIELD_STYLE,
+} from '../config.js';
 import { t, num, percent, onLangChange } from './i18n.js';
 
 const EYE_ON = 'assets/icons/eye.svg';
@@ -46,10 +49,17 @@ function eyeButton(pressed) {
  *   onVacant: (visible: boolean) => void,
  *   onPublic: (visible: boolean) => void,
  *   onOpacity: (opacity: number) => void,  // 0–1
+ *   onChange?: (ids: string[]) => void,    // layers that are on, after the
+ *                                          // user (or showDefault) changed them
  * }} handlers
- * @returns {{ showBoundaryOption: () => void, hideAll: () => void, showDefault: () => void }}
+ * @returns {{
+ *   showBoundaryOption: () => void, hideAll: () => void, showDefault: () => void,
+ *   setLayers: (layers: { view: string|null, overlays: string[] }) => void,
+ *   setOpacityLevel: (value: number) => void,  // 0–100
+ * }}
  */
-export function initLayerPanel({ onLayer, onBoundaries, onBuildings, onVacant, onPublic, onOpacity }) {
+export function initLayerPanel({ onLayer, onBoundaries, onBuildings, onVacant, onPublic, onOpacity,
+  onChange = () => {} }) {
   const currentSlot = document.getElementById('layer-current-row');
   const others = document.getElementById('layer-choice');
   const legend = document.getElementById('legend');
@@ -113,6 +123,7 @@ export function initLayerPanel({ onLayer, onBoundaries, onBuildings, onVacant, o
   let selected = MAP_LAYERS[0].id;
   let active = selected;
   const rows = new Map();
+  const toggles = []; // the independent on/off layers
   const eyes = new Map();
   const names = new Map();
 
@@ -123,6 +134,13 @@ export function initLayerPanel({ onLayer, onBoundaries, onBuildings, onVacant, o
   // Grey box + text for hexes without a value (only some layers).
   const legendNote = document.getElementById('legend-note');
   const legendNoteText = document.getElementById('legend-note-text');
+
+  const isOn = ({ eye }) => eye.getAttribute('aria-pressed') === 'true';
+
+  // Tell the outside which layers are on (kept in the address).
+  function reportChange() {
+    onChange([active, ...toggles.filter(isOn).map((x) => x.id)].filter(Boolean));
+  }
 
   function draw() {
     eyes.forEach((btn, id) => setPressed(btn, id === active));
@@ -167,6 +185,7 @@ export function initLayerPanel({ onLayer, onBoundaries, onBuildings, onVacant, o
       }
       draw();
       onLayer(active);
+      reportChange();
     });
     rows.set(layer.id, row);
     eyes.set(layer.id, eye);
@@ -176,48 +195,88 @@ export function initLayerPanel({ onLayer, onBoundaries, onBuildings, onVacant, o
   translate();
   onLangChange(translate);
 
+  // Squares in front of the overlays: drawn from the same styles as
+  // the map, so the legend always matches.
+  function drawIcon(name, style) {
+    const icon = document.querySelector(`.layer-row__icon--${name}`);
+    icon.style.border = `${style.lineWidth}px solid ${style.line}`;
+    if (!style.fill) return;
+    icon.style.setProperty('--fill', style.fill);
+    icon.style.setProperty('--fill-opacity', `${style.fillOpacity * 100}%`);
+  }
+  drawIcon('outline', BROWNFIELD_STYLE);
+  drawIcon('public', PUBLIC_BUILDING_STYLE);
+  drawIcon('building', BUILDING_STYLE);
+
   // Independent on/off layers.
-  const toggles = [];
-  function wireToggle(selector, onChange) {
-    const eye = document.querySelector(selector);
+  function wireToggle(id, onToggle) {
+    const eye = document.querySelector(`.eye-btn[data-layer="${id}"]`);
     setPressed(eye, eye.getAttribute('aria-pressed') === 'true'); // right icon from the start
-    toggles.push({ eye, onChange });
+    toggles.push({ id, eye, onToggle });
     eye.addEventListener('click', () => {
       const visible = eye.getAttribute('aria-pressed') !== 'true';
       setPressed(eye, visible);
-      onChange(visible);
+      onToggle(visible);
+      reportChange();
     });
   }
-  wireToggle('.eye-btn[data-layer="boundaries"]', onBoundaries);
-  wireToggle('.eye-btn[data-layer="buildings"]', onBuildings);
-  wireToggle('.eye-btn[data-layer="vacant"]', onVacant);
-  wireToggle('.eye-btn[data-layer="public"]', onPublic);
+  wireToggle('boundaries', onBoundaries);
+  wireToggle('buildings', onBuildings);
+  wireToggle('vacant', onVacant);
+  wireToggle('public', onPublic);
 
   return {
     showBoundaryOption() {
       document.getElementById('boundary-row').hidden = false;
     },
-    // Turn every layer off (used when an Ask AI layer is drawn).
+    // Turn every layer off (used when an Ask AI layer is drawn). Not
+    // reported: the answer isn't in the address, so a link keeps the
+    // layers from before instead of opening an empty map.
     hideAll() {
       if (active !== null) {
         active = null;
         draw();
         onLayer(null);
       }
-      toggles.forEach(({ eye, onChange }) => {
-        if (eye.getAttribute('aria-pressed') !== 'true') return;
-        setPressed(eye, false);
-        onChange(false);
+      toggles.forEach((toggle) => {
+        if (!isOn(toggle)) return;
+        setPressed(toggle.eye, false);
+        toggle.onToggle(false);
+      });
+    },
+    // Move the opacity slider (from the address, at the start). The
+    // slider rounds to its own steps.
+    setOpacityLevel(value) {
+      opacityInput.value = String(value);
+      setOpacity(Number(opacityInput.value));
+      onOpacity(Number(opacityInput.value) / 100);
+    },
+    // Switch on exactly these layers (from the address, at the start;
+    // the map's own layers must be loaded).
+    setLayers({ view, overlays }) {
+      if (view !== active) {
+        active = view;
+        selected = view ?? selected;
+        draw();
+        onLayer(active);
+      }
+      toggles.forEach((toggle) => {
+        const visible = overlays.includes(toggle.id);
+        if (visible === isOn(toggle)) return;
+        setPressed(toggle.eye, visible);
+        toggle.onToggle(visible);
       });
     },
     // Show the default view, Green infrastructure need (used when
     // an Ask AI layer is removed).
     showDefault() {
       const id = MAP_LAYERS[0].id;
-      if (active === id) return;
-      active = selected = id;
-      draw();
-      onLayer(active);
+      if (active !== id) {
+        active = selected = id;
+        draw();
+        onLayer(active);
+      }
+      reportChange();
     },
   };
 }

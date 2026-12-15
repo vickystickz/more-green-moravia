@@ -125,7 +125,12 @@ export const DATA_PATHS = {
   // Optional microzone outlines. If this file does not exist, the
   // "Microzone boundaries" checkbox is not shown.
   boundaries: 'data/olomouc_microzones.geojson',
-  // Building footprints for the "Building" layer (WGS84 copy of
+  // Brownfield sites for the "Brownfields and vacant land" layer
+  // (WGS84 copy of olomouc_brown_fields.geojson, made by
+  // backend/scripts/brownfields_for_web.py).
+  brownfields: 'data/olomouc_brown_fields_wgs84.geojson?v=1',
+  // Building footprints for the "Building" and "Public buildings"
+  // layers (WGS84 copy of
   // buildings_with_class.geojson, made by
   // backend/scripts/buildings_for_web.py). Loaded the first time
   // the layer is shown.
@@ -141,6 +146,17 @@ export const BUILDING_STYLE = {
   lineOpacity: 0.3,
   lineWidth: 1.5,
 };
+
+// "Public buildings": footprints with category "public".
+export const PUBLIC_BUILDING_STYLE = {
+  fill: '#2F6FB3',
+  fillOpacity: 0.35,
+  line: '#2F6FB3',
+  lineWidth: 2,
+};
+
+// "Brownfields and vacant land": outline only.
+export const BROWNFIELD_STYLE = { line: '#1F1F1F', lineWidth: 2.5 };
 
 // -------------------------------------------------------------
 // Scoring (INFORM-style, must match the notebook)

@@ -24,6 +24,7 @@
     function gtag() { dataLayer.push(arguments); }
     gtag('js', new Date());
   </script>
+  
   <!-- Geist font (used throughout the design) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,16 +86,15 @@
         <!-- Intro -->
         <section class="card-group__section intro" aria-labelledby="intro-title">
           <div class="section-head">
-            <div class="section-head__row">
-              <h2 class="section-title" id="intro-title" data-i18n="intro.title">Your city, your plan, your priorities
-              </h2>
-              <button class="icon-btn" id="about-open" type="button" aria-haspopup="dialog" aria-controls="about-dialog"
-                aria-label="About this tool" data-i18n-attr="aria-label:intro.about,title:intro.about">
-                <img src="assets/icons/info-circle.svg" width="14" height="14" alt="">
-              </button>
-            </div>
+            <h2 class="section-title" id="intro-title" data-i18n="intro.title">Your city, your plan, your priorities
+            </h2>
             <p class="section-desc" data-i18n="intro.text">Choose what matters most. We'll show where green improvements
               in Olomouc would best reduce heat stress for the people most affected.</p>
+            <button class="about-link" id="about-open" type="button" aria-haspopup="dialog"
+              aria-controls="about-dialog">
+              <img src="assets/icons/info-circle-green.svg" width="14" height="14" alt="">
+              <span data-i18n="intro.about">About this tool</span>
+            </button>
           </div>
         </section>
 
@@ -117,7 +117,7 @@
               </span>
             </button>
             <button class="preset" type="button" data-preset="protect-vulnerable" aria-pressed="false">
-              <span class="preset__icon"><img src="assets/icons/factor-vulnerable.svg" width="16" height="16"
+              <span class="preset__icon"><img src="assets/icons/preset-protect-vulnerable.svg" width="16" height="16"
                   alt=""></span>
               <span class="preset__text">
                 <span data-i18n="preset.protect-vulnerable.title">Protect vulnerable</span>
@@ -162,7 +162,11 @@
         <section class="card-group__section weights" aria-labelledby="weights-title">
           <div class="section-head">
             <div class="section-head__row">
-              <h2 class="section-title" id="weights-title" data-i18n="weights.title">Fine-tune what matters</h2>
+              <div class="weights__title">
+                <h2 class="section-title" id="weights-title" data-i18n="weights.title">Fine-tune what matters</h2>
+                <!-- Shown when the sliders fit no preset (presets.js) -->
+                <span class="custom-badge" id="custom-badge" data-i18n="preset.custom.title" hidden>Custom</span>
+              </div>
               <button class="reset-btn" id="reset-weights" type="button">
                 <img src="assets/icons/reload.svg" width="14" height="14" alt="">
                 <span data-i18n="weights.reset">Reset</span>
@@ -324,22 +328,33 @@
           </div>
 
           <div class="layer-overlays">
-            <!-- Brownfields and vacant land: outline overlay, off by default -->
-            <div class="layer-row">
-              <span class="layer-row__icon layer-row__icon--outline" aria-hidden="true"></span>
-              <span class="layer-row__name" data-i18n="layers.vacant">Brownfields and vacant land</span>
-              <button class="eye-btn" type="button" data-layer="vacant" aria-pressed="false"
-                aria-label="Show or hide brownfields and vacant land" data-i18n-attr="aria-label:layers.vacant">
-                <img src="assets/icons/eye.svg" width="12.6" height="12.6" alt="">
-              </button>
-            </div>
-
-            <!-- Public buildings: outline where they cover 5 %+, off by default -->
+            <!-- Same order as on the map: the top row is drawn on top -->
+            <!-- Public buildings: footprints of category "public", off by default -->
             <div class="layer-row">
               <span class="layer-row__icon layer-row__icon--public" aria-hidden="true"></span>
               <span class="layer-row__name" data-i18n="layers.public">Public buildings</span>
               <button class="eye-btn" type="button" data-layer="public" aria-pressed="false"
                 aria-label="Public buildings" data-i18n-attr="aria-label:layers.public">
+                <img src="assets/icons/eye.svg" width="12.6" height="12.6" alt="">
+              </button>
+            </div>
+
+            <!-- Buildings layer -->
+            <div class="layer-row">
+              <span class="layer-row__icon layer-row__icon--building" aria-hidden="true"></span>
+              <span class="layer-row__name" data-i18n="layers.buildings">Building</span>
+              <button class="eye-btn" type="button" data-layer="buildings" aria-pressed="false"
+                aria-label="Show or hide buildings" data-i18n-attr="aria-label:layers.buildings">
+                <img src="assets/icons/eye.svg" width="12.6" height="12.6" alt="">
+              </button>
+            </div>
+
+            <!-- Brownfields and vacant land: site outlines, off by default -->
+            <div class="layer-row">
+              <span class="layer-row__icon layer-row__icon--outline" aria-hidden="true"></span>
+              <span class="layer-row__name" data-i18n="layers.vacant">Brownfields and vacant land</span>
+              <button class="eye-btn" type="button" data-layer="vacant" aria-pressed="false"
+                aria-label="Show or hide brownfields and vacant land" data-i18n-attr="aria-label:layers.vacant">
                 <img src="assets/icons/eye.svg" width="12.6" height="12.6" alt="">
               </button>
             </div>
@@ -350,18 +365,6 @@
               <span class="layer-row__name" data-i18n="layers.boundaries">Microzone boundaries</span>
               <button class="eye-btn" type="button" data-layer="boundaries" aria-pressed="false"
                 aria-label="Show or hide microzone boundaries" data-i18n-attr="aria-label:layers.boundaries">
-                <img src="assets/icons/eye.svg" width="12.6" height="12.6" alt="">
-              </button>
-            </div>
-
-            <!-- Buildings layer -->
-            <div class="layer-row">
-              <span class="layer-row__icon">
-                <img src="assets/icons/rectangle.svg" width="10" height="10" alt="">
-              </span>
-              <span class="layer-row__name" data-i18n="layers.buildings">Building</span>
-              <button class="eye-btn" type="button" data-layer="buildings" aria-pressed="false"
-                aria-label="Show or hide buildings" data-i18n-attr="aria-label:layers.buildings">
                 <img src="assets/icons/eye.svg" width="12.6" height="12.6" alt="">
               </button>
             </div>
@@ -437,13 +440,24 @@
             title="Back to the whole city" data-i18n-attr="aria-label:btn.home,title:btn.home">
             <img src="assets/icons/home.svg" width="16" height="16" alt="">
           </button>
-          <button class="map-btn" id="btn-locate" type="button" aria-label="Show my location"
-            data-i18n-attr="aria-label:btn.locate,title:btn.locate">
-            <img src="assets/icons/my-location.svg" width="16" height="16" alt="">
-          </button>
-          <button class="map-btn" id="btn-basemap" type="button" aria-label="Change basemap"
-            data-i18n-attr="aria-label:btn.basemap,title:btn.basemap">
-            <img src="assets/icons/map.svg" width="16" height="16" alt="">
+          <!-- My location: becomes "Clear" while the dot is shown (map/location.js) -->
+          <div class="locate">
+            <button class="map-btn locate__btn" id="btn-locate" type="button" data-state="idle"
+              aria-label="Show my location" data-i18n-attr="aria-label:btn.locate,title:btn.locate">
+              <img class="locate__icon" src="assets/icons/my-location.svg" width="16" height="16" alt="">
+              <img class="locate__clear" src="assets/icons/close.svg" width="16" height="16" alt="">
+              <span class="locate__clear" data-i18n="locate.clear">Clear</span>
+            </button>
+            <p class="locate__message" id="locate-message" role="status"></p>
+          </div>
+          <!-- Basemap: a small picture of the basemap you switch TO
+               (data-next, set in map/controls.js) -->
+          <button class="map-btn basemap-btn" id="btn-basemap" type="button" data-next="satellite"
+            aria-label="Switch to satellite" data-i18n-attr="aria-label:btn.toSatellite,title:btn.toSatellite">
+            <!-- Photo: ČÚZK orthophoto, Olomouc -->
+            <img class="basemap-btn__satellite" src="assets/img/basemap-satellite.jpg" width="24" height="24" alt="">
+            <!-- Snapshot of the light basemap (OpenFreeMap Positron), Olomouc -->
+            <img class="basemap-btn__map" src="assets/img/basemap-map.png" width="24" height="24" alt="">
           </button>
           <div class="zoom-group">
             <button class="map-btn" id="btn-zoom-in" type="button" aria-label="Zoom in"

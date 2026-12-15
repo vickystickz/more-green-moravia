@@ -1,6 +1,6 @@
 <!--
-  O nástroji: zobrazí se po kliknutí na tlačítko (i) vedle
-  „Vaše město, váš plán, vaše priority“.
+  O nástroji: zobrazí se po kliknutí na odkaz „O tomto nástroji“
+  pod úvodním textem.
   Text měňte přímo v tomto souboru, kód není třeba upravovat.
   Anglická verze: en.md (stejná struktura).
   Podporovaný zápis je popsán na začátku en.md.
@@ -26,6 +26,28 @@ Přihlášeno do [UPOL Hackathonu 2026](https://hackathon.upol.cz/en/) k tématu
 2. **Notebook GI indexu.** Všechna data se převedou na stejnou síť šestiúhelníků H3, přepočtou na skóre 0–1 a spojí vzorcem INFORM.
 3. **Zveřejnění.** Výstup notebooku se zkopíruje na web i do služby Zeptat se AI, takže obě ukazují stejná čísla.
 4. **Portál.** Web přepočítává skóre přímo ve vašem prohlížeči při každém posunu posuvníku. Zeptat se AI odpovídá jen z týchž dat.
+
+---
+
+## Zeptat se AI: co chat umí
+
+Klikněte na mapě na **Zeptat se AI** a zeptejte se vlastními slovy, česky nebo anglicky. Všechna čísla pocházejí ze stejných dat jako mapa.
+
+| Chcete… | Zkuste se zeptat |
+|---|---|
+| Najít místa | „Kde je zelená infrastruktura nejvíce potřeba?“ · „Kde jsou nejteplejší noci?“ |
+| Spojit více podmínek | „Kde jsou horká místa s mnoha staršími obyvateli?“ |
+| Najít místo pro realizaci | „Kde můžeme rychle realizovat zelená opatření?“ |
+| Porozumět skóre | „Proč mají Hodolany tak vysoké skóre?“ |
+| Počítat a porovnávat | „Kolik obyvatel žije v oblastech s malým množstvím stromů?“ |
+| Najít veřejné budovy pro zelené střechy | „Které školy v horkých oblastech by mohly mít zelené střechy?“ |
+| Použít jiné priority | „Které oblasti budou první s předvolbou Chladnější ulice?“ |
+
+- **Ulice místo kódů.** Odpovědi uvádějí ulice a čtvrti, pokud jsou známé.
+- **Zobrazit na mapě.** Kliknutím pod odpovědí vykreslíte místa na mapě. Veřejné budovy se zobrazí s obrysem; po kliknutí na budovu uvidíte plochu střechy a hrubý odhad ceny zelené střechy.
+- **Doplňující otázky.** V rámci jednoho chatu si pamatuje, na co jste se ptali. **Nový chat** začne znovu.
+
+**Co neumí.** Zná jen data tohoto nástroje pro Olomouc, takže neodpoví na otázky o jiných městech, aktuálním počasí ani přesných nákladech projektů. Nevidí vaše posuvníky ani vybranou oblast: předvolbu, váhy nebo místo napište do otázky. Jako každá AI se může mýlit, proto si důležité výsledky ověřte na mapě.
 
 ---
 
