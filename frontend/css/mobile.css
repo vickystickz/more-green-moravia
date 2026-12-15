@@ -1,0 +1,285 @@
+/* =============================================================
+   mobile.css
+   Phones (up to 768px): finger-sized controls, and the area details
+   as a sheet at the bottom so the map stays visible above it.
+   Loaded last, so it can adjust the other files. The top bar and
+   the sliding sidebar are in components/sidebar.css.
+   ============================================================= */
+
+@media (max-width: 768px) {
+  /* No double-tap zoom on buttons; no grey flash on tap. */
+  button,
+  .layer-row,
+  .ranking-list li {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* iPhones zoom into the page when a text box is under 16px. */
+  .map-search input,
+  .ask-ai-input textarea {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .map-search input {
+    text-overflow: ellipsis;
+  }
+
+  .map-search input::placeholder {
+    font-size: 14px; /* so the whole hint fits */
+  }
+
+  .map-search {
+    width: calc(100% - 18px);
+    height: 40px;
+    padding: 8px 12px;
+  }
+
+  .lang-switch {
+    height: 36px;
+    padding: 4px 10px;
+  }
+
+  /* ---------- Map buttons ---------- */
+  .map-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-row);
+  }
+
+  .map-btn img:not(.basemap-btn img) {
+    width: 20px;
+    height: 20px;
+  }
+
+  .zoom-group {
+    border-radius: var(--radius-row);
+  }
+
+  .basemap-btn .basemap-btn__map {
+    border-radius: 6px;
+  }
+
+  .locate__btn[data-state="active"] {
+    padding: 0 12px 0 8px;
+  }
+
+  .map-tools {
+    right: 9px;
+    bottom: 10px;
+  }
+
+  /* Scale bar and (i): left of the wider buttons. */
+  .maplibregl-ctrl-bottom-right {
+    right: 52px;
+  }
+
+  /* ---------- Map layers ---------- */
+  .map-layers {
+    bottom: 10px;
+    max-height: calc(100% - 68px); /* stays below the search bar */
+  }
+
+  /* Folded: only as wide as its title. */
+  .map-layers:has(.map-layers__toggle[aria-expanded="false"]) {
+    width: auto;
+  }
+
+  .map-layers__toggle {
+    gap: 8px;
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+
+  .map-layers__body {
+    padding: 6px 10px;
+  }
+
+  /* The whole row switches the layer, not only the eye. */
+  .layer-row {
+    position: relative;
+    min-height: 32px;
+  }
+
+  .layer-row .eye-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  /* ---------- Sliders ---------- */
+  .range {
+    height: 28px;
+    margin: -8px 0;
+    touch-action: pan-y; /* still scrolls when swiping up or down */
+  }
+
+  .range::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    margin-top: -9px;
+  }
+
+  .range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+  }
+
+  .switch {
+    padding: 6px 0;
+  }
+
+  /* Small text buttons: a larger area around them reacts to a tap. */
+  .weight__info,
+  .reset-btn,
+  .about-link {
+    position: relative;
+  }
+
+  .weight__info::after,
+  .reset-btn::after,
+  .about-link::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
+  }
+
+  /* ---------- Close buttons ---------- */
+  .ask-ai-panel__head {
+    padding: 8px 8px 8px 14px;
+  }
+
+  .ask-ai-panel__close {
+    width: 36px;
+    height: 36px;
+  }
+
+  .ask-ai-panel__new {
+    height: 36px;
+  }
+
+  .ask-ai-input__send {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+  }
+
+  .ai-layer-chip {
+    top: 56px;
+  }
+
+  .ai-layer-chip__clear {
+    width: 32px;
+    height: 32px;
+  }
+
+  /* ---------- Area details: bottom sheet ---------- */
+  .detail-card {
+    top: auto;
+    right: 6px;
+    bottom: 6px;
+    left: 6px;
+    z-index: 4; /* over the buttons and the scale bar */
+    width: auto;
+    max-height: 52%;
+    border-radius: var(--radius-card);
+    box-shadow: 0 -2px 16px rgba(24, 0, 44, 0.16);
+    overscroll-behavior: contain;
+  }
+
+  /* Name and close button stay in view while scrolling. */
+  .detail-card__head {
+    position: sticky;
+    top: calc(-1 * var(--card-padding));
+    z-index: 1;
+    margin: calc(-1 * var(--card-padding)) -12px 0;
+    padding: 10px 12px 6px;
+    background: var(--surface-base);
+  }
+
+  .detail-card__close {
+    width: 32px;
+    height: 32px;
+    font-size: 20px;
+  }
+
+  .map-frame:has(.detail-card:not([hidden])) .map-tools {
+    visibility: hidden; /* under the sheet */
+  }
+}
+
+/* ---------- Less text ----------
+   Short explanations that repeat what the controls already show are
+   left out on phones, so more fits on one screen. They still
+   show on larger screens. */
+@media (max-width: 768px) {
+  :root {
+    --caption-3-size: 11px; /* the smallest text is easier to read */
+  }
+
+  .weights .section-desc,
+  .weights-note,
+  .ranking .section-desc,
+  .detail-card__score .detail-card__note,
+  .detail-card__factors .section-desc,
+  #detail-res-note,
+  .ask-ai-panel__desc,
+  .ask-ai-panel__suggestions li:nth-child(n + 6) {
+    display: none;
+  }
+
+  .weights {
+    gap: 16px;
+  }
+
+  /* Score and label share a line when there is room, otherwise wrap. */
+  .detail-card__score {
+    flex-flow: row wrap;
+    align-items: baseline;
+    column-gap: 10px;
+  }
+
+  .detail-card__number {
+    font-size: 20px;
+    line-height: 26px;
+  }
+
+  .detail-card__score .score-scale,
+  .detail-card__reports {
+    flex-basis: 100%;
+  }
+}
+
+/* ---------- Ask AI button: icon only ---------- */
+@media (max-width: 768px) {
+  .ask-ai {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .ask-ai img {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* Hidden from view only: screen readers still say "Ask AI". */
+  .ask-ai span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Narrow phones: the open layers panel needs the room of the Ask AI
+   button and the scale bar. */
+@media (max-width: 400px) {
+  .map-frame:has(.map-layers__toggle[aria-expanded="true"]) :is(.ask-ai, .maplibregl-ctrl-bottom-right) {
+    visibility: hidden;
+  }
+}

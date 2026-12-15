@@ -15,6 +15,7 @@
 
 import { MAP_CONFIG } from '../config.js';
 import { applyDom } from '../ui/i18n.js';
+import { foldLayersPanel } from '../ui/phone.js';
 
 const LOCATE_ZOOM = 15;        // closest zoom we fly to
 const MESSAGE_MS = 6000;       // how long an error message stays
@@ -34,14 +35,6 @@ const GEO_OPTIONS = { enableHighAccuracy: true, timeout: 15000, maximumAge: 1000
 function isOnMap(lng, lat) {
   const [[west, south], [east, north]] = MAP_CONFIG.maxBounds;
   return lng >= west && lng <= east && lat >= south && lat <= north;
-}
-
-// On a phone the open map layers panel covers the middle of the
-// map, so the dot would be hidden behind it. Fold the panel.
-function foldLayersPanel() {
-  const toggle = document.getElementById('layers-toggle');
-  if (window.matchMedia('(max-width: 768px)').matches
-    && toggle.getAttribute('aria-expanded') === 'true') toggle.click();
 }
 
 /**
@@ -143,7 +136,7 @@ export function initLocation(map) {
     // the user is exploring. A rough position gets a wider view.
     if (isFirst) {
       setState('active');
-      foldLayersPanel();
+      foldLayersPanel(); // else it hides the dot on a phone
       map.fitBounds(maplibregl.LngLatBounds.fromLngLat(
         new maplibregl.LngLat(lng, lat), accuracy), {
         maxZoom: Math.max(map.getZoom(), LOCATE_ZOOM),

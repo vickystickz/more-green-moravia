@@ -50,6 +50,8 @@
   <link rel="stylesheet" href="css/components/detail.css">
   <link rel="stylesheet" href="css/components/ask-ai.css">
   <link rel="stylesheet" href="css/components/about.css">
+  <link rel="stylesheet" href="css/components/sidebar.css">
+  <link rel="stylesheet" href="css/mobile.css">
 </head>
 
 <body>
@@ -70,8 +72,14 @@
          ======================================================= -->
     <aside class="sidebar" aria-label="Controls" data-i18n-attr="aria-label:sidebar.label">
 
-      <!-- Header card: logo + language switch -->
+      <!-- Header card: logo + language switch. On phones it is the top
+           bar, with a button that opens the panel below. -->
       <header class="card app-header">
+        <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-expanded="false"
+          aria-controls="sidebar-panel" aria-label="Open priorities and ranking"
+          data-i18n-attr="aria-label:sidebar.open,title:sidebar.open">
+          <img src="assets/icons/sidebar.svg" width="20" height="20" alt="">
+        </button>
         <img class="app-header__logo" src="assets/img/logo.png" alt="More Green, Moravia">
         <button class="lang-switch" id="lang-switch" type="button" aria-label="Switch to Czech"
           data-i18n-attr="aria-label:lang.switch,title:lang.switch">
@@ -79,6 +87,20 @@
           <span data-i18n="lang.code">EN</span>
         </button>
       </header>
+
+      <!-- Phones: slides in over the map (ui/sidebar.js). Larger
+           screens: no box of its own, always visible. -->
+      <div class="sidebar__panel" id="sidebar-panel">
+      <div class="sidebar__head">
+        <p class="sidebar__title">
+          <img src="assets/icons/sidebar.svg" width="20" height="20" alt="">
+          <span data-i18n="sidebar.title">Priorities and ranking</span>
+        </p>
+        <button class="sidebar__close" id="sidebar-close" type="button" aria-label="Close priorities and ranking"
+          data-i18n-attr="aria-label:sidebar.close,title:sidebar.close">
+          <img src="assets/icons/close.svg" width="18" height="18" alt="">
+        </button>
+      </div>
 
       <!-- Card group: intro, presets and weights share one card -->
       <div class="card-group">
@@ -88,7 +110,7 @@
           <div class="section-head">
             <h2 class="section-title" id="intro-title" data-i18n="intro.title">Your city, your plan, your priorities
             </h2>
-            <p class="section-desc" data-i18n="intro.text">Choose what matters most. We'll show where green improvements
+            <p class="section-desc" id="intro-text" data-i18n="intro.text">Choose what matters most. We'll show where green improvements
               in Olomouc would best reduce heat stress for the people most affected.</p>
             <button class="about-link" id="about-open" type="button" aria-haspopup="dialog"
               aria-controls="about-dialog">
@@ -255,6 +277,7 @@
           <li class="ranking-empty" data-i18n="ranking.loading">Loading data…</li>
         </ol>
       </section>
+      </div>
 
     </aside>
 

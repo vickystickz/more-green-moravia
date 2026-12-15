@@ -155,6 +155,7 @@
 
 /* ---------- Toggle switch ("Only show places we can build") ---------- */
 .switch {
+  position: relative; /* keeps the hidden checkbox in here, else it makes the page taller */
   display: flex;
   align-items: flex-start;
   gap: 8px;

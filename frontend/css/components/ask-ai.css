@@ -558,6 +558,7 @@
 
   .ask-ai-panel {
     width: auto;
+    justify-self: stretch; /* full width, whatever the text inside */
     margin-left: 0;
     position: fixed;
     inset: 8px;

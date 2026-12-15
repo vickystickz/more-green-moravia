@@ -8,6 +8,7 @@
 import { MAP_CONFIG } from '../config.js';
 import { isOrthoOn, setOrthoBasemap } from './basemap.js';
 import { applyDom } from '../ui/i18n.js';
+import { foldLayersPanel } from '../ui/phone.js';
 import { saveSatellite } from '../url-state.js';
 import { initLocation } from './location.js';
 
@@ -68,4 +69,5 @@ export function initMapControls(map, { satellite = false } = {}) {
     toggle.setAttribute('aria-expanded', String(!isOpen));
     body.hidden = isOpen; // hide when it was open, show when closed
   });
+  foldLayersPanel(); // small screens start with the map free
 }

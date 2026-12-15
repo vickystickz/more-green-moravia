@@ -1,0 +1,131 @@
+/* =============================================================
+   components/sidebar.css
+   The sidebar on phones: a top bar (sidebar button, logo,
+   language) above the map, and the priorities + ranking in a panel
+   that slides in from the left, like the Ask AI panel does from
+   the right (ask-ai.css). Opened by js/ui/sidebar.js.
+   ============================================================= */
+
+/* Larger screens: the wrapper adds no box of its own, so the cards
+   sit directly in the sidebar column. */
+.sidebar__panel {
+  display: contents;
+}
+
+.sidebar__head,
+.sidebar-toggle {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  /* Header and panel are placed in the page grid on their own. */
+  .sidebar {
+    display: contents;
+  }
+
+  /* ---------- Top bar ---------- */
+  .app-header {
+    gap: 4px;
+    padding: 6px 8px;
+  }
+
+  .app-header__logo {
+    width: 132px;
+    margin-right: auto; /* language button to the far right */
+  }
+
+  /* Only the icon; the box around it is the tap area. */
+  .sidebar-toggle {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-tile); /* only seen as the focus ring */
+  }
+
+  /* ---------- Sliding panel ---------- */
+  .sidebar__panel {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    inset: 8px;
+    z-index: 10;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    border-radius: var(--radius-card);
+    background: var(--surface-base);
+    box-shadow: 0 0 16px rgba(24, 0, 44, 0.1);
+    /* Hidden after the slide, so it can't be reached while closed. */
+    visibility: hidden;
+    transform: translateX(calc(-100% - 8px));
+    transition:
+      transform var(--ask-ai-duration) ease,
+      visibility 0s var(--ask-ai-duration);
+  }
+
+  .app.is-sidebar-open .sidebar__panel {
+    visibility: visible;
+    transform: none;
+    transition: transform var(--ask-ai-duration) ease;
+  }
+
+  /* Title and close button stay in view while scrolling. */
+  .sidebar__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    flex-shrink: 0;
+    padding: 8px 8px 8px 14px;
+    border-bottom: 1px solid var(--grey-100);
+    background: var(--surface-base);
+  }
+
+  .sidebar__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--p3-size);
+    line-height: normal;
+    font-weight: var(--weight-semibold);
+    color: var(--color-nav);
+  }
+
+  .sidebar__close {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-tile);
+  }
+
+  .sidebar__close:hover {
+    background: var(--grey-50);
+  }
+
+  /* One white panel instead of separate cards. */
+  .sidebar__panel .card-group,
+  .sidebar__panel .ranking {
+    border-radius: 0;
+    flex-shrink: 0;
+  }
+
+  .sidebar__panel .card-group__section,
+  .sidebar__panel .ranking {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .sidebar__panel .ranking {
+    border-top: 1px solid var(--grey-50);
+  }
+}
+
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .sidebar__panel,
+  .app.is-sidebar-open .sidebar__panel {
+    transition: none;
+  }
+}

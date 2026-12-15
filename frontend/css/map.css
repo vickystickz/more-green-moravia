@@ -106,7 +106,10 @@
 .map-layers {
   bottom: 16px;
   left: 9px;
+  display: flex;
+  flex-direction: column;
   width: 233px;
+  max-height: calc(100% - 66px); /* low window: scrolls below the search bar */
   border-radius: var(--radius-row);
   overflow: hidden;
 }
@@ -114,6 +117,7 @@
 /* Header row: "Map layers" + arrow to collapse the panel. */
 .map-layers__toggle {
   display: flex;
+  flex-shrink: 0;
   justify-content: space-between;
   align-items: center;
   width: 100%;
@@ -139,6 +143,12 @@
   flex-direction: column;
   gap: 8px;
   padding: 6px 7.5px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.map-layers__body > * {
+  flex-shrink: 0;
 }
 
 .map-layers__body[hidden] {

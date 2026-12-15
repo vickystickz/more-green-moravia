@@ -15,6 +15,7 @@
 import { AGENT_CONFIG } from '../config.js';
 import { t } from './i18n.js';
 import { showAiLayer, clearAiLayer } from '../map/ai-layer.js';
+import { phone } from './phone.js';
 
 /**
  * @param {() => maplibregl.Map | null} getMap - the map, once it exists
@@ -165,7 +166,7 @@ export function initAskAi(getMap = () => null, { onMapLayer = () => {}, onMapLay
       chipTitle.textContent = layer.title || item.title;
       chip.hidden = false;
       // On phones the panel covers the map: get out of the way.
-      if (matchMedia('(max-width: 768px)').matches) setOpen(false);
+      if (phone.matches) setOpen(false);
     } catch (err) {
       console.warn('Ask AI map:', err);
       if (request === mapRequest) {

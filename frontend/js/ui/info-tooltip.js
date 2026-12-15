@@ -37,6 +37,7 @@ export function initInfoTooltip() {
   });
 
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
-  document.querySelector('.sidebar')
-    ?.addEventListener('scroll', hide, { passive: true });
+  // (on phones the panel inside the sidebar scrolls)
+  document.querySelectorAll('.sidebar, .sidebar__panel').forEach((box) =>
+    box.addEventListener('scroll', hide, { passive: true }));
 }

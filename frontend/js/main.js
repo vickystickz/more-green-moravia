@@ -27,6 +27,8 @@ import { initPresets, matchPreset, PRESETS } from './ui/presets.js';
 import { initPresetTooltip } from './ui/preset-tooltip.js';
 import { initInfoTooltip } from './ui/info-tooltip.js';
 import { initAbout } from './ui/about.js';
+import { initSidebar } from './ui/sidebar.js';
+import { phone, foldLayersPanel, initShortTexts } from './ui/phone.js';
 import { renderRanking } from './ui/ranking.js';
 import { initDetail, renderDetail } from './ui/detail.js';
 import { initLayerPanel } from './ui/layer-panel.js';
@@ -40,6 +42,7 @@ import {
 } from './url-state.js';
 
 let map = null;
+let sidebar = null;
 
 // ---------- Helpers ----------
 
@@ -78,7 +81,10 @@ function refresh() {
     h.score = shownScore(h.dims, state.weights, state.onlyBuildable);
   }
   if (map) updateHexValues(map, state.hexes);
-  renderRanking(state.hexes, state.selectedHex, (id) => selectHex(id, true));
+  renderRanking(state.hexes, state.selectedHex, (id) => {
+    sidebar?.close(); // on phones it covers the map
+    selectHex(id, true);
+  });
   renderDetail(findHex(state.selectedHex), {
     onlyBuildable: state.onlyBuildable,
     weightLabels: Object.fromEntries(
@@ -88,12 +94,21 @@ function refresh() {
 
 function selectHex(id, fly = false) {
   state.selectedHex = id;
-  if (map) {
-    highlightHex(map, id);
-    const hex = findHex(id);
-    if (fly && hex) map.flyTo({ center: hex.center, zoom: Math.max(map.getZoom(), 15) });
+  if (map) highlightHex(map, id);
+  refresh(); // opens the detail card
+
+  const hex = findHex(id);
+  if (!map || !hex) return;
+  const zoom = Math.max(map.getZoom(), 15);
+  if (phone.matches) {
+    // The details cover the bottom of the map: bring the area to the
+    // middle of the part that is still visible, also after a tap.
+    foldLayersPanel();
+    const covered = document.getElementById('detail-card').offsetHeight;
+    map.flyTo({ center: hex.center, zoom: fly ? zoom : map.getZoom(), offset: [0, (50 - covered) / 2] });
+  } else if (fly) {
+    map.flyTo({ center: hex.center, zoom });
   }
-  refresh();
 }
 
 // Microzones whose name matches the search text, best hex first.
@@ -138,6 +153,7 @@ async function init() {
   // Load the EN / CS texts first, so everything below is drawn in
   // the right language from the start.
   await initI18n();
+  initShortTexts();
   initLangSwitch();
 
   // Sidebar controls work even before the map has loaded.
@@ -156,6 +172,7 @@ async function init() {
   initPresetTooltip();
   initInfoTooltip();
   initAbout();
+  sidebar = initSidebar();
 
   // After a slider or the toggle was moved by hand: light up the
   // preset that fits, else show "Custom".

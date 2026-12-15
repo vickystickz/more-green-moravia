@@ -76,7 +76,13 @@ export function initPresetTooltip() {
   const tip = document.getElementById('preset-tooltip');
   const tiles = [...document.querySelectorAll('.preset[data-preset]')];
 
+  // Touch screens have no hover: a tap selects the preset and the
+  // note under the tiles explains it, so the tooltip would only be in
+  // the way. Presets that can't be selected yet still explain why.
+  const canHover = matchMedia('(hover: hover)');
+
   function show(tile) {
+    if (!canHover.matches && PRESETS[tile.dataset.preset]) return;
     if (!fill(tip, tile.dataset.preset)) return;
     tip.hidden = false;
     tile.setAttribute('aria-describedby', tip.id);
@@ -98,6 +104,7 @@ export function initPresetTooltip() {
   // Esc closes it (keyboard users); scrolling the sidebar would
   // leave it floating in the wrong place, so hide it then too.
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
-  document.querySelector('.sidebar')
-    ?.addEventListener('scroll', () => hide(), { passive: true });
+  // (on phones the panel inside the sidebar scrolls)
+  document.querySelectorAll('.sidebar, .sidebar__panel').forEach((box) =>
+    box.addEventListener('scroll', () => hide(), { passive: true }));
 }
