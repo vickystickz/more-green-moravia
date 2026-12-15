@@ -12,6 +12,7 @@ import { underBuildings } from './buildings.js';
 import { whenStyleReady } from './map.js';
 
 const SOURCE = 'brownfields';
+const FILL = 'brownfields-fill'; // invisible: catches the mouse (hover-popup.js)
 const HALO = 'brownfields-halo';
 const LINE = 'brownfields-line';
 
@@ -31,6 +32,13 @@ async function addLayer(map) {
     layout: { visibility, 'line-join': 'round' },
     paint: { 'line-color': color, 'line-width': width },
   }, before);
+  map.addLayer({
+    id: FILL,
+    type: 'fill',
+    source: SOURCE,
+    layout: { visibility },
+    paint: { 'fill-opacity': 0 },
+  }, before);
   // White edge first: keeps the dark outline visible on the orthophoto.
   line(HALO, '#ffffff', BROWNFIELD_STYLE.lineWidth + 2);
   line(LINE, BROWNFIELD_STYLE.line, BROWNFIELD_STYLE.lineWidth);
@@ -41,7 +49,7 @@ export function setBrownfieldsVisible(map, visible) {
   wanted = visible;
   whenStyleReady(map, () => {
     if (map.getLayer(LINE)) {
-      [HALO, LINE].forEach((id) =>
+      [FILL, HALO, LINE].forEach((id) =>
         map.setLayoutProperty(id, 'visibility', wanted ? 'visible' : 'none'));
       return;
     }

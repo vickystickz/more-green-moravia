@@ -29,7 +29,7 @@ const listeners = [];
 const warned = new Set();
 
 // Raise after editing en.json / cs.json, so browsers fetch the new texts.
-const LANG_VERSION = 7;
+const LANG_VERSION = 8;
 
 async function loadDict(code) {
   try {

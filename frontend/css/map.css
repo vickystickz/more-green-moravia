@@ -622,3 +622,40 @@
   font-family: var(--font-family);
   font-size: var(--caption-3-size);
 }
+
+/* ---------- Hover popup (map/hover-popup.js) ----------
+   Main facts of the building, brownfield or microzone under the
+   mouse. Never takes the mouse itself, so clicks reach the map. */
+.hover-popup {
+  pointer-events: none;
+}
+
+.hover-popup .maplibregl-popup-content {
+  padding: 8px 10px;
+  border-radius: var(--radius-row);
+  font-family: var(--font-family);
+  font-size: var(--body-sm-size);
+  line-height: var(--caption-2-line);
+  color: var(--grey-800);
+  pointer-events: none;
+}
+
+.hover-popup__title {
+  display: block;
+  font-size: var(--caption-2-size);
+  font-weight: var(--weight-semibold);
+  color: var(--grey-900);
+  overflow-wrap: anywhere;
+}
+
+.hover-popup__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.hover-popup__row span:last-child {
+  color: var(--grey-900);
+  font-weight: var(--weight-medium);
+  text-align: right;
+}

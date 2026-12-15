@@ -19,6 +19,7 @@ import {
 } from './map/layers.js';
 import { setPublicVisible } from './map/buildings.js';
 import { setBrownfieldsVisible } from './map/brownfields.js';
+import { initHoverPopup } from './map/hover-popup.js';
 import { initSearch } from './ui/search.js';
 import { loadHexes, loadMetadata, loadBoundaries } from './data/fetch-data.js';
 import { paramsFromMetadata, dimensions, shownScore, selfTest } from './scoring/score.js';
@@ -234,6 +235,7 @@ async function init() {
     map = initMap('map', start.view ?? undefined);
     trackMapView(map);
     initMapControls(map, { satellite: start.satellite });
+    initHoverPopup(map);
     initSearch(map, searchMicrozones);
 
     panel = initLayerPanel({

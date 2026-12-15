@@ -16,6 +16,7 @@ const OUTLINE = 'gi-hexes-outline';
 const SELECTED = 'gi-hexes-selected';
 const BOUNDARY_SOURCE = 'microzones';
 const BOUNDARY_LAYER = 'microzones-line';
+const BOUNDARY_FILL = 'microzones-fill'; // invisible: catches the mouse (hover-popup.js)
 
 // Colour expression for one feature-state value: each class gets
 // one flat colour ('step'). Hexes without a value are light grey.
@@ -158,6 +159,13 @@ let boundariesVisible = false;
 export function addBoundaryLayer(map, geojson) {
   map.addSource(BOUNDARY_SOURCE, { type: 'geojson', data: geojson });
   map.addLayer({
+    id: BOUNDARY_FILL,
+    type: 'fill',
+    source: BOUNDARY_SOURCE,
+    layout: { visibility: boundariesVisible ? 'visible' : 'none' },
+    paint: { 'fill-opacity': 0 },
+  }, layerAbove(map));
+  map.addLayer({
     id: BOUNDARY_LAYER,
     type: 'line',
     source: BOUNDARY_SOURCE,
@@ -168,9 +176,9 @@ export function addBoundaryLayer(map, geojson) {
 
 export function setBoundariesVisible(map, visible) {
   boundariesVisible = visible;
-  if (map.getLayer(BOUNDARY_LAYER)) {
-    map.setLayoutProperty(BOUNDARY_LAYER, 'visibility', visible ? 'visible' : 'none');
-  }
+  [BOUNDARY_FILL, BOUNDARY_LAYER].forEach((id) => {
+    if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
+  });
 }
 
 // The Building layer is switched together with the basemap's own
